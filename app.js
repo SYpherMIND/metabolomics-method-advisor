@@ -15,9 +15,9 @@ const SITE_CONFIG = {
 const I18N = {
   zh: {
     tab_overview: "總覽與分析方法",
-    tab_metabolites: "代謝物可檢出矩陣",
-    tab_pathways: "代謝路徑涵蓋率",
-    tab_literature: "文獻方法庫",
+    tab_metabolites: "可檢出代謝物",
+    tab_pathways: "KEGG 代謝路徑",
+    tab_literature: "文獻分析方法",
     sec_coverage_chart: "各分析方法代謝物涵蓋率比較",
     sec_coverage_sub: "比較各單一方法與全方法聯集之不重複代謝物檢出數與 MS/MS 確認數",
     sec_methods_list: "收錄分析方法、條件與滯留時間－質量分佈圖",
@@ -27,11 +27,11 @@ const I18N = {
     legend_ms2_short: "MS/MS 確認",
     legend_ms1_short: "MS1 檢出",
     legend_none_short: "未檢出",
-    pw_search_label: "搜尋或選擇 KEGG 人類代謝路徑",
+    pw_search_label: "搜尋或選擇 KEGG 代謝路徑",
     pw_ms2_only: "僅計算具 MS/MS 確認者",
     lit_repo_only: "僅顯示附公開資料庫編號（MetaboLights / MW / MassIVE）",
     lit_curation_note:
-      "資料整理說明：本區文獻方法係透過自動化腳本與 AI Agent 輔助解析 PMC 開放取用論文內文與表格彙整而成。因各期刊排版與表格格式差異，部分論文之移動相或梯度細節可能未完整擷取，實際分析條件請點擊文獻標題以原始論文為準。",
+      "資料整理說明：本區文獻分析方法係透過自動化程式與生成式 AI 輔助解析 PMC 開放取用論文內文與表格彙整而成。因各期刊排版與表格格式差異，部分論文之移動相或梯度細節可能未完整擷取，實際分析條件請點擊文獻標題以原始論文為準。",
     lit_th_paper: "文獻來源與樣品基質",
     lit_th_inst: "質譜儀與管柱",
     lit_th_pol: "極性",
@@ -53,8 +53,8 @@ const I18N = {
     kpi_union: "方法聯集可檢出",
     kpi_ms2: "具 MS/MS 確認",
     kpi_methods: "收錄分析方法",
-    kpi_pathways: "KEGG 人類路徑",
-    kpi_lit: "公開文獻方法數",
+    kpi_pathways: "KEGG 代謝路徑",
+    kpi_lit: "文獻分析方法數",
     union_label: "全部方法聯集",
     btn_show_lc: "展開移動相與梯度表",
     btn_hide_lc: "收合移動相與梯度表",
@@ -67,8 +67,8 @@ const I18N = {
   },
   en: {
     tab_overview: "Overview & Methods",
-    tab_metabolites: "Metabolite Coverage",
-    tab_pathways: "Pathway Coverage",
+    tab_metabolites: "Detectable Metabolites",
+    tab_pathways: "KEGG Pathways",
     tab_literature: "Literature Methods",
     sec_coverage_chart: "Metabolite Coverage by Analytical Method",
     sec_coverage_sub: "Unique metabolites detected (MS1) and confirmed with MS/MS fragmentation across registered methods",
@@ -79,11 +79,11 @@ const I18N = {
     legend_ms2_short: "MS/MS Confirmed",
     legend_ms1_short: "MS1 Detected",
     legend_none_short: "Not Detected",
-    pw_search_label: "Search or Select a KEGG Human Pathway",
+    pw_search_label: "Search or Select a KEGG Pathway",
     pw_ms2_only: "Count MS/MS-confirmed detections only",
     lit_repo_only: "Show entries with public repository IDs only (MetaboLights / MW / MassIVE)",
     lit_curation_note:
-      "Curation Note: Literature methods in this registry were compiled using automated scripts and AI-agent-assisted parsing of open-access PMC full text and tables. Due to variations in journal formatting, certain mobile-phase or gradient details may be incomplete; please refer to the original publication for definitive experimental conditions.",
+      "Curation Note: Literature methods in this section were compiled using automated scripts and generative AI-assisted parsing of open-access PMC full text and tables. Due to variations in journal formatting, certain mobile-phase or gradient details may be incomplete; please refer to the original publication for definitive experimental conditions.",
     lit_th_paper: "Publication & Sample Matrix",
     lit_th_inst: "Instrument & Column",
     lit_th_pol: "Polarity",
@@ -702,10 +702,18 @@ function renderLiteratureTable() {
       const titleHtml = url
         ? `<a href="${url}" target="_blank" rel="noopener">${esc(x.title || x.paper_id)}</a>`
         : esc(x.title || x.paper_id);
+      const splitIds = (val) =>
+        [...new Set(String(val || "").split(/[;,|\s]+/).map((s) => s.trim()).filter(Boolean))];
       const repos = [];
-      if (x.metabolights_id) repos.push(`<a class="repo-link" href="https://www.ebi.ac.uk/metabolights/${esc(x.metabolights_id)}" target="_blank" rel="noopener">${esc(x.metabolights_id)}</a>`);
-      if (x.mw_study_id) repos.push(`<a class="repo-link" href="https://www.metabolomicsworkbench.org/data/DRCCMetadata.php?Mode=Study&StudyID=${esc(x.mw_study_id)}" target="_blank" rel="noopener">${esc(x.mw_study_id)}</a>`);
-      if (x.massive_id) repos.push(`<a class="repo-link" href="https://massive.ucsd.edu/ProteoSAFe/dataset.jsp?accession=${esc(x.massive_id)}" target="_blank" rel="noopener">${esc(x.massive_id)}</a>`);
+      splitIds(x.metabolights_id).forEach((id) =>
+        repos.push(`<a class="repo-link" href="https://www.ebi.ac.uk/metabolights/${encodeURIComponent(id)}" target="_blank" rel="noopener">${esc(id)}</a>`)
+      );
+      splitIds(x.mw_study_id).forEach((id) =>
+        repos.push(`<a class="repo-link" href="https://www.metabolomicsworkbench.org/data/DRCCMetadata.php?Mode=Study&StudyID=${encodeURIComponent(id)}" target="_blank" rel="noopener">${esc(id)}</a>`)
+      );
+      splitIds(x.massive_id).forEach((id) =>
+        repos.push(`<a class="repo-link" href="https://massive.ucsd.edu/ProteoSAFe/dataset.jsp?accession=${encodeURIComponent(id)}" target="_blank" rel="noopener">${esc(id)}</a>`)
+      );
       const mpa = x.mpa_canonical || x.mobile_phase_a || "—";
       const mpb = x.mpb_canonical || x.mobile_phase_b || "—";
       return `
