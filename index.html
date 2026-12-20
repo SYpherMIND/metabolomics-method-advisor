@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>代謝體分析方法檢索平台 | Metabolomics Method Advisor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="title-block">
+        <div class="kicker" id="siteKicker">LC-MS/MS ANALYTICAL METHOD REGISTRY</div>
+        <h1 id="siteTitle">代謝體分析方法檢索平台</h1>
+        <p id="siteSubtitle" class="subtitle">跨實驗室分析方法、代謝物可檢出性、路徑涵蓋率與公開文獻方法彙整</p>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button id="btnLangZh" class="lang-btn active" type="button">繁中</button>
+        <span class="lang-sep">/</span>
+        <button id="btnLangEn" class="lang-btn" type="button">EN</button>
+      </div>
+    </div>
+    <nav class="editorial-nav" role="tablist">
+      <div class="editorial-nav-inner">
+        <button class="nav-tab active" data-tab="overview" type="button" data-i18n="tab_overview">總覽與分析方法</button>
+        <button class="nav-tab" data-tab="metabolites" type="button" data-i18n="tab_metabolites">代謝物可檢出矩陣</button>
+        <button class="nav-tab" data-tab="pathways" type="button" data-i18n="tab_pathways">代謝路徑涵蓋率</button>
+        <button class="nav-tab" data-tab="literature" type="button" data-i18n="tab_literature">文獻方法庫</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="page">
+    <!-- TAB 1: OVERVIEW & METHODS -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="metric-strip" id="metricStrip"></div>
+
+      <article class="panel">
+        <header class="panel-head">
+          <div>
+            <h2 data-i18n="sec_coverage_chart">各分析方法代謝物涵蓋率比較</h2>
+            <p class="panel-sub" data-i18n="sec_coverage_sub">比較各單一方法與全方法聯集之不重複代謝物檢出數與 MS/MS 確認數</p>
+          </div>
+          <div class="legend-inline">
+            <span class="swatch-ms1"></span><span data-i18n="legend_ms1">MS1 檢出</span>
+            <span class="swatch-ms2"></span><span data-i18n="legend_ms2">MS/MS 確認</span>
+          </div>
+        </header>
+        <div id="coverageChart" class="bar-chart"></div>
+      </article>
+
+      <article class="panel">
+        <header class="panel-head">
+          <div>
+            <h2 data-i18n="sec_methods_list">收錄分析方法、條件與滯留時間－質量分佈圖</h2>
+            <p class="panel-sub" data-i18n="sec_methods_sub">每個方法附有中性精確質量對滯留時間之分子分佈圖（點擊圖表可放大檢視）與完整移動相梯度表</p>
+          </div>
+          <div class="inline-filters">
+            <select id="ovFilterLab"></select>
+            <select id="ovFilterMatrix"></select>
+          </div>
+        </header>
+        <div id="methodsGrid" class="methods-grid"></div>
+      </article>
+    </section>
+
+    <!-- TAB 2: METABOLITE COVERAGE MATRIX -->
+    <section id="tab-metabolites" class="tab-panel">
+      <div class="toolbar">
+        <div class="filter-row">
+          <input id="metSearch" type="search" placeholder="搜尋代謝物名稱、分子式或 KEGG ID..." />
+          <select id="metFilterLab"></select>
+          <select id="metFilterCol"></select>
+          <select id="metFilterPol"></select>
+          <select id="metFilterMatrix"></select>
+          <select id="metFilterStatus"></select>
+        </div>
+        <div class="toolbar-meta">
+          <span id="metCountInfo"></span>
+          <div class="legend-inline">
+            <span class="dot-ms2"></span><span data-i18n="legend_ms2_short">MS/MS 確認</span>
+            <span class="dot-ms1"></span><span data-i18n="legend_ms1_short">MS1 檢出</span>
+            <span class="dot-none"></span><span data-i18n="legend_none_short">未檢出</span>
+          </div>
+        </div>
+      </div>
+
+      <article class="panel table-panel">
+        <div class="table-scroll">
+          <table class="matrix-table" id="metMatrixTable">
+            <thead id="metMatrixHead"></thead>
+            <tbody id="metMatrixBody"></tbody>
+          </table>
+        </div>
+        <div class="pagination" id="metPagination"></div>
+      </article>
+    </section>
+
+    <!-- TAB 3: PATHWAY ADVISOR -->
+    <section id="tab-pathways" class="tab-panel">
+      <div class="toolbar">
+        <div class="pathway-picker-wrap">
+          <label for="pwSearchInput" data-i18n="pw_search_label">搜尋或選擇 KEGG 人類代謝路徑</label>
+          <div class="combobox">
+            <input id="pwSearchInput" type="text" autocomplete="off" placeholder="輸入關鍵字篩選，例如 Purine、TCA、Tyrosine、Bile..." />
+            <div id="pwDropdown" class="combobox-list hidden"></div>
+          </div>
+        </div>
+        <div class="filter-row compact">
+          <select id="pwFilterLab"></select>
+          <select id="pwFilterMatrix"></select>
+          <label class="checkbox-inline">
+            <input type="checkbox" id="pwMs2Only" />
+            <span data-i18n="pw_ms2_only">僅計算具 MS/MS 確認者</span>
+          </label>
+        </div>
+      </div>
+
+      <article id="pwSummaryCard" class="panel"></article>
+      <article id="pwRecCard" class="panel"></article>
+
+      <article class="panel table-panel">
+        <header class="panel-head table-head-pad">
+          <h2 id="pwMatrixTitle">路徑代謝物覆蓋矩陣</h2>
+          <div class="legend-inline">
+            <span class="dot-ms2"></span><span data-i18n="legend_ms2_short">MS/MS 確認</span>
+            <span class="dot-ms1"></span><span data-i18n="legend_ms1_short">MS1 檢出</span>
+            <span class="dot-none"></span><span data-i18n="legend_none_short">未檢出</span>
+          </div>
+        </header>
+        <div class="table-scroll">
+          <table class="matrix-table" id="pwMatrixTable">
+            <thead id="pwMatrixHead"></thead>
+            <tbody id="pwMatrixBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- TAB 4: LITERATURE METHODS -->
+    <section id="tab-literature" class="tab-panel">
+      <div class="editorial-note" id="litCurationNote"></div>
+      <div class="toolbar">
+        <div class="filter-row">
+          <input id="litSearch" type="search" placeholder="搜尋論文標題、管柱、儀器、移動相、樣品基質、DOI..." />
+          <select id="litFilterBrand"></select>
+          <select id="litFilterCol"></select>
+          <select id="litFilterPol"></select>
+          <select id="litFilterJournal"></select>
+          <select id="litFilterYear"></select>
+        </div>
+        <div class="toolbar-meta">
+          <span id="litCountInfo"></span>
+          <label class="checkbox-inline">
+            <input type="checkbox" id="litRepoOnly" />
+            <span data-i18n="lit_repo_only">僅顯示附公開資料庫編號（MetaboLights / MW / MassIVE）</span>
+          </label>
+        </div>
+      </div>
+
+      <article class="panel table-panel">
+        <div class="table-scroll">
+          <table class="lit-table">
+            <thead>
+              <tr>
+                <th data-i18n="lit_th_paper">文獻來源與樣品基質</th>
+                <th data-i18n="lit_th_inst">質譜儀與管柱</th>
+                <th data-i18n="lit_th_pol">極性</th>
+                <th data-i18n="lit_th_mp">移動相 A / B</th>
+                <th data-i18n="lit_th_grad">梯度摘要</th>
+                <th data-i18n="lit_th_repo">公開資料集</th>
+              </tr>
+            </thead>
+            <tbody id="litTableBody"></tbody>
+          </table>
+        </div>
+        <div class="pagination" id="litPagination"></div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Figure Lightbox Modal -->
+  <div id="figModal" class="fig-modal hidden" role="dialog" aria-modal="true">
+    <div class="fig-modal-backdrop" id="figModalBackdrop"></div>
+    <div class="fig-modal-box">
+      <div class="fig-modal-head">
+        <div>
+          <h3 id="figModalTitle"></h3>
+          <p id="figModalSub" class="panel-sub"></p>
+        </div>
+        <div class="fig-modal-actions">
+          <a id="figModalDownload" class="btn-outline" download>PNG</a>
+          <button id="figModalClose" class="btn-outline" type="button">✕</button>
+        </div>
+      </div>
+      <img id="figModalImg" alt="RT vs Neutral Mass distribution" />
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p id="footerMaintainer"></p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
