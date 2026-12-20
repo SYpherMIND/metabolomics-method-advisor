@@ -5,7 +5,7 @@
 const SITE_CONFIG = {
   titleZh: "代謝體分析方法檢索平台",
   titleEn: "Metabolomics Method Advisor",
-  subtitleZh: "跨實驗室 LC-MS/MS 分析方法、代謝物可檢出性、路徑涵蓋率與文獻方法彙整",
+  subtitleZh: "跨實驗室 LC-MS/MS 分析方法、代謝物可檢出性、代謝路徑涵蓋率與文獻分析方法彙整",
   subtitleEn: "Cross-Laboratory LC-MS/MS Method Coverage, Pathway Advisor & Literature Method Registry",
   curatorZh: "臺北醫學大學 王三源",
   curatorEn: "San-Yuan Wang, Taipei Medical University",
@@ -760,14 +760,26 @@ function renderPagination(el, cur, total, onChange) {
 
 /* ========================= INIT ========================= */
 async function init() {
+  const activateTab = (tabName) => {
+    const btn = document.querySelector(`.nav-tab[data-tab="${tabName}"]`);
+    if (!btn) return;
+    document.querySelectorAll(".nav-tab").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+    btn.classList.add("active");
+    $(`tab-${tabName}`).classList.add("active");
+  };
+
   document.querySelectorAll(".nav-tab").forEach((btn) => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".nav-tab").forEach((b) => b.classList.remove("active"));
-      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
-      btn.classList.add("active");
-      $(`tab-${btn.getAttribute("data-tab")}`).classList.add("active");
+      const tabName = btn.getAttribute("data-tab");
+      activateTab(tabName);
+      history.replaceState(null, "", `#${tabName}`);
     });
   });
+
+  if (location.hash) {
+    activateTab(location.hash.replace("#", ""));
+  }
 
   $("btnLangZh").addEventListener("click", () => { STATE.lang = "zh"; applyI18n(); });
   $("btnLangEn").addEventListener("click", () => { STATE.lang = "en"; applyI18n(); });
