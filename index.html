@@ -42,11 +42,11 @@
         <header class="panel-head">
           <div>
             <h2 data-i18n="sec_coverage_chart">各分析方法代謝物涵蓋率比較</h2>
-            <p class="panel-sub" data-i18n="sec_coverage_sub">比較各單一方法與全方法聯集之不重複代謝物檢出數與 MS/MS 確認數</p>
+            <p class="panel-sub" data-i18n="sec_coverage_sub">比較各單一方法與全方法聯集之不重複代謝物檢出數（MS1 only 與 MS1 + MS/MS）</p>
           </div>
           <div class="legend-inline">
-            <span class="swatch-ms1"></span><span data-i18n="legend_ms1">MS1 檢出</span>
-            <span class="swatch-ms2"></span><span data-i18n="legend_ms2">MS/MS 確認</span>
+            <span class="swatch-ms1"></span><span data-i18n="legend_ms1">MS1 only</span>
+            <span class="swatch-ms2"></span><span data-i18n="legend_ms2">MS1 + MS/MS</span>
           </div>
         </header>
         <div id="coverageChart" class="bar-chart"></div>
@@ -81,8 +81,8 @@
         <div class="toolbar-meta">
           <span id="metCountInfo"></span>
           <div class="legend-inline">
-            <span class="dot-ms2"></span><span data-i18n="legend_ms2_short">MS/MS 確認</span>
-            <span class="dot-ms1"></span><span data-i18n="legend_ms1_short">MS1 檢出</span>
+            <span class="dot-ms2"></span><span data-i18n="legend_ms2_short">MS1 + MS/MS</span>
+            <span class="dot-ms1"></span><span data-i18n="legend_ms1_short">MS1 only</span>
             <span class="dot-none"></span><span data-i18n="legend_none_short">未檢出</span>
           </div>
         </div>
@@ -114,7 +114,7 @@
           <select id="pwFilterMatrix"></select>
           <label class="checkbox-inline">
             <input type="checkbox" id="pwMs2Only" />
-            <span data-i18n="pw_ms2_only">僅計算具 MS/MS 確認者</span>
+            <span data-i18n="pw_ms2_only">僅計算 MS1 + MS/MS</span>
           </label>
         </div>
       </div>
@@ -126,8 +126,8 @@
         <header class="panel-head table-head-pad">
           <h2 id="pwMatrixTitle">路徑代謝物覆蓋矩陣</h2>
           <div class="legend-inline">
-            <span class="dot-ms2"></span><span data-i18n="legend_ms2_short">MS/MS 確認</span>
-            <span class="dot-ms1"></span><span data-i18n="legend_ms1_short">MS1 檢出</span>
+            <span class="dot-ms2"></span><span data-i18n="legend_ms2_short">MS1 + MS/MS</span>
+            <span class="dot-ms1"></span><span data-i18n="legend_ms1_short">MS1 only</span>
             <span class="dot-none"></span><span data-i18n="legend_none_short">未檢出</span>
           </div>
         </header>
